@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexGen Industries | Industrial Website</title>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: #f0f4f8;
+        }
+        nav {
+            background: #1a2a3a;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        .logo i {
+            color: #ff9800;
+        }
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+        .nav-links li {
+            cursor: pointer;
+            padding: 0.5rem;
+            transition: 0.3s;
+        }
+        .nav-links li:hover, .nav-links li.active {
+            color: #ff9800;
+            border-bottom: 2px solid #ff9800;
+        }
+        .auth-section {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        .btn {
+            padding: 0.5rem 1.2rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .btn-primary {
+            background: #ff9800;
+            color: #1a2a3a;
+        }
+        .btn-primary:hover {
+            background: #e68900;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #ff9800;
+            color: #ff9800;
+        }
+        .btn-outline:hover {
+            background: #ff9800;
+            color: #1a2a3a;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .page.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .hero {
+            background: linear-gradient(135deg, #1a2a3a, #2c3e50);
+            color: white;
+            padding: 3rem;
+            border-radius: 1rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        .card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card i {
+            font-size: 2.5rem;
+            color: #ff9800;
+            margin-bottom: 1rem;
+        }
+        .form-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            max-width: 600px;
+            margin: 0 auto;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 0.8rem;
+            margin: 0.5rem 0 1rem;
+            border: 1px solid #ddd;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #ff9800;
+        }
+        .alert {
+            padding: 0.8rem;
+            border-radius: 0.5rem;
+            margin: 1rem 0;
+        }
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            max-width: 400px;
+            width: 90%;
+        }
+        .editable {
+            background: #fff3e0;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin: 1rem 0;
+            border-left: 4px solid #ff9800;
+            cursor: pointer;
+        }
+        .editable:hover {
+            background: #ffe0b3;
+        }
+        footer {
+            text-align: center;
+            padding: 2rem;
+            background: #1a2a3a;
+            color: white;
+            margin-top: 3rem;
+        }
+        @media (max-width: 768px) {
+            nav {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">
+        <i class="fas fa-industry"></i> NexGen Industries
+    </div>
+    <ul class="nav-links">
+        <li data-page="home" class="active">Home</li>
+        <li data-page="services">Services</li>
+        <li data-page="enquiry">Enquiry Form</li>
+        <li data-page="about">About</li>
+        <li data-page="contact">Contact</li>
+    </ul>
+    <div class="auth-section">
+        <span id="userStatus"><i class="fas fa-user"></i> Not Logged In</span>
+        <button class="btn btn-outline" id="loginBtn">Login / Signup</button>
+        <button class="btn btn-outline" id="logoutBtn" style="display:none;">Logout</button>
+    </div>
+</nav>
+
+<div class="container">
+    <!-- Home Page -->
+    <div id="home" class="page active">
+        <div class="hero">
+            <h1><i class="fas fa-microchip"></i> Welcome to NexGen Industries</h1>
+            <p>Leading the industrial revolution with smart manufacturing solutions</p>
+        </div>
+        <div class="editable" onclick="editContent('homeContent')">
+            <i class="fas fa-edit"></i> Click to edit this content
+            <div id="homeContent">We specialize in automation, robotics, and sustainable industrial solutions. With over 20 years of experience, we deliver excellence to global clients.</div>
+        </div>
+        <div class="card-grid">
+            <div class="card">
+                <i class="fas fa-robot"></i>
+                <h3>Smart Automation</h3>
+                <p>AI-powered manufacturing systems for maximum efficiency.</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-charging-station"></i>
+                <h3>Green Energy</h3>
+                <p>Sustainable power solutions for modern industries.</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-chart-line"></i>
+                <h3>Data Analytics</h3>
+                <p>Real-time insights to optimize production.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Services Page -->
+    <div id="services" class="page">
+        <h2><i class="fas fa-cogs"></i> Our Services</h2>
+        <div class="editable" onclick="editContent('servicesContent')">
+            <i class="fas fa-edit"></i> Click to edit
+            <div id="servicesContent">Complete industrial solutions including automation consulting, equipment supply, maintenance, and training programs for your workforce.</div>
+        </div>
+        <div class="card-grid">
+            <div class="card">
+                <i class="fas fa-tools"></i>
+                <h3>Maintenance</h3>
+                <p>24/7 predictive maintenance services.</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <h3>Cloud Integration</h3>
+                <p>Seamless IIoT connectivity.</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-shield-alt"></i>
+                <h3>Security</h3>
+                <p>Industrial cybersecurity solutions.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enquiry Form Page -->
+    <div id="enquiry" class="page">
+        <div class="form-container">
+            <h2><i class="fas fa-envelope"></i> Enquiry Form</h2>
+            <p>Fill out this form and we'll respond to your email address</p>
+            <form id="enquiryForm">
+                <input type="text" id="name" placeholder="Full Name" required>
+                <input type="email" id="email" placeholder="Your Email Address" required>
+                <input type="tel" id="phone" placeholder="Phone Number" required>
+                <select id="service" required>
+                    <option value="">Select Service</option>
+                    <option>Smart Automation</option>
+                    <option>Green Energy Solutions</option>
+                    <option>Data Analytics</option>
+                    <option>Maintenance Services</option>
+                </select>
+                <textarea id="message" rows="4" placeholder="Your Message / Requirements"></textarea>
+                <button type="submit" class="btn btn-primary" id="submitEnquiry" style="width:100%">
+                    <i class="fas fa-paper-plane"></i> Send Enquiry
+                </button>
+                <div id="enquiryMessage"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- About Page -->
+    <div id="about" class="page">
+        <h2><i class="fas fa-info-circle"></i> About Us</h2>
+        <div class="editable" onclick="editContent('aboutContent')">
+            <i class="fas fa-edit"></i> Click to edit
+            <div id="aboutContent">NexGen Industries was founded in 2005 with a mission to transform traditional manufacturing through innovation. We have successfully delivered 500+ projects across 30 countries.</div>
+        </div>
+        <div class="card-grid">
+            <div class="card">
+                <i class="fas fa-users"></i>
+                <h3>500+ Employees</h3>
+                <p>Dedicated professionals worldwide</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-globe"></i>
+                <h3>30+ Countries</h3>
+                <p>Global presence and support</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-trophy"></i>
+                <h3>50+ Awards</h3>
+                <p>Recognized for excellence</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Page -->
+    <div id="contact" class="page">
+        <h2><i class="fas fa-address-card"></i> Contact Us</h2>
+        <div class="editable" onclick="editContent('contactContent')">
+            <i class="fas fa-edit"></i> Click to edit
+            <div id="contactContent">
+                <p><i class="fas fa-map-marker-alt"></i> 123 Industrial Park, Mumbai, India</p>
+                <p><i class="fas fa-phone"></i> +91 98765 43210</p>
+                <p><i class="fas fa-envelope"></i> contact@nexgenindustries.com</p>
+                <p><i class="fas fa-clock"></i> Mon-Fri: 9AM - 6PM</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p>&copy; 2025 NexGen Industries. All rights reserved. | Secure Platform with OTP Login</p>
+</footer>
+
+<!-- Login Modal -->
+<div id="loginModal" class="modal">
+    <div class="modal-content">
+        <h3><i class="fas fa-mobile-alt"></i> Login with OTP</h3>
+        <div id="loginStep1">
+            <input type="tel" id="loginPhone" placeholder="Enter Phone Number" required>
+            <button class="btn btn-primary" id="sendOtpBtn" style="width:100%">Send OTP</button>
+        </div>
+        <div id="loginStep2" style="display:none;">
+            <input type="text" id="otpInput" placeholder="Enter OTP">
+            <button class="btn btn-primary" id="verifyOtpBtn" style="width:100%">Verify OTP</button>
+        </div>
+        <div id="loginStep3" style="display:none;">
+            <input type="email" id="verifyEmail" placeholder="Verify Email Address" required>
+            <button class="btn btn-primary" id="sendVerificationEmail" style="width:100%">Send Verification Email</button>
+        </div>
+        <div id="loginMessage"></div>
+        <button class="btn btn-outline" id="closeModal" style="margin-top:1rem; width:100%">Close</button>
+    </div>
+</div>
+
+<script>
+    // ========== EMAILJS CONFIGURATION ==========
+    // 🔴 REPLACE THESE WITH YOUR ACTUAL EMAILJS CREDENTIALS 🔴
+    const EMAILJS_PUBLIC_KEY = "YOUR_EMAILJS_PUBLIC_KEY";  // Get from EmailJS dashboard
+    const EMAILJS_SERVICE_ID = "service_xxxxxxx";         // Your Email Service ID
+    const EMAILJS_TEMPLATE_ID = "template_xxxxxxx";       // Your Email Template ID
+    
+    // Initialize EmailJS
+    emailjs.init(EMAILJS_PUBLIC_KEY);
+    
+    // For demo purposes - if keys are not set, show friendly message
+    let emailjsConfigured = EMAILJS_PUBLIC_KEY !== "YOUR_EMAILJS_PUBLIC_KEY";
+    
+    // ========== Authentication State ==========
+    let isLoggedIn = false;
+    let generatedOTP = null;
+    let verifiedPhone = null;
+    let verifiedEmail = null;
+    
+    // ========== Page Navigation ==========
+    const pages = ['home', 'services', 'enquiry', 'about', 'contact'];
+    function showPage(pageId) {
+        pages.forEach(p => {
+            document.getElementById(p).classList.remove('active');
+        });
+        document.getElementById(pageId).classList.add('active');
+        document.querySelectorAll('.nav-links li').forEach(li => {
+            li.classList.remove('active');
+            if(li.dataset.page === pageId) li.classList.add('active');
+        });
+    }
+    
+    document.querySelectorAll('.nav-links li').forEach(li => {
+        li.addEventListener('click', () => showPage(li.dataset.page));
+    });
+    
+    // ========== Editable Content with Local Storage ==========
+    window.editContent = function(elementId) {
+        const contentDiv = document.getElementById(elementId);
+        const currentText = contentDiv.innerText;
+        const newText = prompt('Edit this content:', currentText);
+        if(newText !== null && newText.trim() !== '') {
+            contentDiv.innerText = newText;
+            localStorage.setItem(elementId, newText);
+        }
+    };
+    
+    // Load saved content
+    ['homeContent', 'servicesContent', 'aboutContent', 'contactContent'].forEach(id => {
+        const saved = localStorage.getItem(id);
+        if(saved) document.getElementById(id).innerText = saved;
+    });
+    
+    // ========== Login Modal Functions ==========
+    const modal = document.getElementById('loginModal');
+    const loginBtn = document.getElementById('loginBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const userStatus = document.getElementById('userStatus');
+    
+    loginBtn.onclick = () => {
+        modal.style.display = 'flex';
+        document.getElementById('loginStep1').style.display = 'block';
+        document.getElementById('loginStep2').style.display = 'none';
+        document.getElementById('loginStep3').style.display = 'none';
+        document.getElementById('loginPhone').value = '';
+        document.getElementById('otpInput').value = '';
+        document.getElementById('verifyEmail').value = '';
+        document.getElementById('loginMessage').innerHTML = '';
+    };
+    
+    document.getElementById('closeModal').onclick = () => modal.style.display = 'none';
+    
+    // Send OTP (Demo - actually shows OTP in console/alert)
+    document.getElementById('sendOtpBtn').onclick = () => {
+        const phone = document.getElementById('loginPhone').value;
+        if(phone.length < 10) {
+            document.getElementById('loginMessage').innerHTML = '<div class="alert-error" style="padding:0.5rem; margin-top:0.5rem;">Enter valid phone number</div>';
+            return;
+        }
+        generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+        alert(`📱 OTP sent to ${phone}\n🔑 Your OTP is: ${generatedOTP}\n(For demo purposes, this is shown here. In production, this would be sent via SMS)`);
+        document.getElementById('loginStep1').style.display = 'none';
+        document.getElementById('loginStep2').style.display = 'block';
+        document.getElementById('loginMessage').innerHTML = '<div class="alert-success" style="padding:0.5rem;">OTP sent! Check alert box above.</div>';
+    };
+    
+    // Verify OTP
+    document.getElementById('verifyOtpBtn').onclick = () => {
+        const enteredOTP = document.getElementById('otpInput').value;
+        if(enteredOTP === generatedOTP) {
+            verifiedPhone = document.getElementById('loginPhone').value;
+            document.getElementById('loginStep2').style.display = 'none';
+            document.getElementById('loginStep3').style.display = 'block';
+            document.getElementById('loginMessage').innerHTML = '<div class="alert-success" style="padding:0.5rem;">Phone verified! Now verify your email.</div>';
+        } else {
+            document.getElementById('loginMessage').innerHTML = '<div class="alert-error" style="padding:0.5rem;">Invalid OTP. Try again.</div>';
+        }
+    };
+    
+    // Send Email Verification (using EmailJS)
+    document.getElementById('sendVerificationEmail').onclick = async () => {
+        const email = document.getElementById('verifyEmail').value;
+        if(!email.includes('@')) {
+            document.getElementById('loginMessage').innerHTML = '<div class="alert-error" style="padding:0.5rem;">Enter valid email address</div>';
+            return;
+        }
+        
+        const emailCode = Math.floor(100000 + Math.random() * 900000).toString();
+        
+        if(emailjsConfigured) {
+            try {
+                await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                    to_email: email,
+                    verification_code: emailCode,
+                    user_name: email.split('@')[0],
+                    message: `Your verification code is: ${emailCode}`
+                });
+                const userCode = prompt(`We've sent a verification code to ${email}\n(For demo, code is: ${emailCode})\nEnter the verification code:`);
+                if(userCode === emailCode) {
+                    completeLogin(email);
+                } else {
+                    document.getElementById('loginMessage').innerHTML = '<div class="alert-error" style="padding:0.5rem;">Invalid verification code</div>';
+                }
+            } catch(error) {
+                console.error("EmailJS error:", error);
+                showDemoEmailFallback(email, emailCode);
+            }
+        } else {
+            showDemoEmailFallback(email, emailCode);
+        }
+    };
+    
+    function showDemoEmailFallback(email, emailCode) {
+        const userCode = prompt(`📧 DEMO MODE: Verification code for ${email} is: ${emailCode}\n(To enable real emails, configure EmailJS credentials in the script)\n\nEnter the verification code:`);
+        if(userCode === emailCode) {
+            completeLogin(email);
+        } else {
+            document.getElementById('loginMessage').innerHTML = '<div class="alert-error" style="padding:0.5rem;">Invalid verification code</div>';
+        }
+    }
+    
+    function completeLogin(email) {
+        verifiedEmail = email;
+        isLoggedIn = true;
+        userStatus.innerHTML = `<i class="fas fa-check-circle"></i> ${verifiedPhone}`;
+        loginBtn.style.display = 'none';
+        logoutBtn.style.display = 'inline-block';
+        modal.style.display = 'none';
+        document.getElementById('loginMessage').innerHTML = '<div class="alert-success" style="padding:0.5rem;">Login successful!</div>';
+    }
+    
+    logoutBtn.onclick = () => {
+        isLoggedIn = false;
+        verifiedPhone = null;
+        verifiedEmail = null;
+        userStatus.innerHTML = '<i class="fas fa-user"></i> Not Logged In';
+        loginBtn.style.display = 'inline-block';
+        logoutBtn.style.display = 'none';
+        alert('Logged out successfully');
+    };
+    
+    // ========== ENQUIRY FORM - SEND EMAIL ==========
+    document.getElementById('enquiryForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        if(!isLoggedIn) {
+            document.getElementById('enquiryMessage').innerHTML = '<div class="alert-error">⚠️ Please login first using OTP and email verification</div>';
+            return;
+        }
+        
+        const name = document.getElementById('name').value;
+        const email = document.getElementById('email').value;
+        const phone = document.getElementById('phone').value;
+        const service = document.getElementById('service').value;
+        const message = document.getElementById('message').value;
+        
+        if(!name || !email || !phone || !service) {
+            document.getElementById('enquiryMessage').innerHTML = '<div class="alert-error">Please fill all required fields</div>';
+            return;
+        }
+        
+        document.getElementById('submitEnquiry').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+        document.getElementById('submitEnquiry').disabled = true;
+        
+        if(emailjsConfigured) {
+            try {
+                await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                    to_email: email,
+                    from_name: name,
+                    phone_number: phone,
+                    service_type: service,
+                    message_body: message,
+                    reply_to: email
+                });
+                showSuccess(email);
+            } catch(error) {
+                console.error("Send error:", error);
+                showSimulatedSuccess(email);
+            }
+        } else {
+            showSimulatedSuccess(email);
+        }
+    });
+    
+    function showSuccess(email) {
+        document.getElementById('enquiryMessage').innerHTML = `<div class="alert-success">✅ Enquiry sent successfully to ${email}! We'll contact you within 24 hours.</div>`;
+        document.getElementById('enquiryForm').reset();
+        document.getElementById('submitEnquiry').innerHTML = '<i class="fas fa-paper-plane"></i> Send Enquiry';
+        document.getElementById('submitEnquiry').disabled = false;
+    }
+    
+    function showSimulatedSuccess(email) {
+        document.getElementById('enquiryMessage').innerHTML = `<div class="alert-success">📧 DEMO: Enquiry would be sent to ${email}<br><br>🔧 To enable real emails:<br>
+        1. Sign up at <a href="https://www.emailjs.com" target="_blank">EmailJS.com</a><br>
+        2. Create Service & Template<br>
+        3. Replace credentials in script (lines ~280-282)<br><br>
+        ✅ For now, check console to see the enquiry data.</div>`;
+        console.log("ENQUIRY DATA (would be emailed to):", {to_email: email, name: document.getElementById('name').value, phone: phone, service: service, message: message});
+        document.getElementById('enquiryForm').reset();
+        document.getElementById('submitEnquiry').innerHTML = '<i class="fas fa-paper-plane"></i> Send Enquiry';
+        document.getElementById('submitEnquiry').disabled = false;
+    }
+    
+    // Check login status on page load
+    console.log("Website ready! To enable real emails, configure EmailJS credentials.");
+</script>
+</body>
+</html>
